@@ -56,10 +56,10 @@ mod imp {
     /// Keep an existing entry pointing at this executable after an update or move.
     pub fn repair_autostart() {
         let Ok(run) = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(RUN, KEY_READ | KEY_SET_VALUE) else { return };
-        if let (Ok(current), Some(want)) = (run.get_value::<String, _>(RUN_VALUE), command_line()) {
-            if current != want {
-                let _ = run.set_value(RUN_VALUE, &want);
-            }
+        if let (Ok(current), Some(want)) = (run.get_value::<String, _>(RUN_VALUE), command_line())
+            && current != want
+        {
+            let _ = run.set_value(RUN_VALUE, &want);
         }
     }
 
