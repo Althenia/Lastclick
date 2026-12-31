@@ -307,7 +307,7 @@ pub fn analyze(records: &[Record], mouse: &str, now: i64, lookback_days: u32, co
     let drop: f64 = recent.iter().map(|i| i.drop).sum();
     let awake: f64 = recent.iter().map(|i| i.awake).sum::<f64>() / HOUR as f64;
     let total: f64 = recent.iter().map(|i| i.total).sum::<f64>() / HOUR as f64;
-    let charge_rate = (charge_gain.1 >= 900.0 && charge_gain.0 >= 3.0).then(|| charge_gain.0 / (charge_gain.1 / HOUR as f64));
+    let charge_rate = (charge_gain.1 >= 900.0 && charge_gain.0 >= 3.0).then_some(charge_gain.0 / (charge_gain.1 / HOUR as f64));
     let ready = total >= LEARN_HOURS && (drop >= 5.0 || total >= 3.0 * LEARN_HOURS);
     let rates = ready.then(|| {
         let drop = drop.max(0.0);
@@ -413,7 +413,7 @@ pub fn crossing(points: &[ForecastPoint], threshold: f64) -> Option<f64> {
     }
     points.windows(2).find_map(|w| {
         let (a, b) = (&w[0], &w[1]);
-        (!b.ch && a.v > threshold && b.v <= threshold).then(|| a.f as f64 + (a.v - threshold) / (a.v - b.v))
+        (!b.ch && a.v > threshold && b.v <= threshold).then_some(a.f as f64 + (a.v - threshold) / (a.v - b.v))
     })
 }
 
