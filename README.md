@@ -1,56 +1,35 @@
 # Lastclick
 
-Windows tray app for SteelSeries wireless mice. It shows the battery level in the tray, forecasts when the mouse will run out at your usual pace, keeps a history of charges, and estimates battery health over months. It reads the mouse over USB HID and does not need SteelSeries GG. Device support and the HID protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
+SteelSeries wireless mouse battery in the Windows tray. Lastclick shows the level at a glance, tells you when the mouse will run out at your usual pace, keeps a history of charges and tracks battery health over months. It reads the mouse over USB and does not need SteelSeries GG. Device support and the battery protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
 
-Windows 10 and 11 only.
-
-## What it does
-
-- **Tray icon**: mouse, number or ring style, rendered at the system icon size and colored by level. Right-click for Refresh, Pause notifications, Settings, Analyze and Quit.
-- **Now**: level, "lasts until" forecast, and a chart you can drag to see the likely level at a given time, with a range.
-- **History**: 24 hours, 7 days or 30 days of readings and the last charges.
-- **Health**: hours of use per full charge, compared with your first charges. It is labeled an estimate and appears after 3 complete discharges.
-- **Notifications**: low and critical alerts, fully charged, and an evening reminder when tomorrow's usual use would cross your low alert. Held during full-screen games.
-- **Start with Windows**: per-user Run key, no administrator rights. The switch reports when Windows Settings › Apps › Startup has turned it off.
-
-Readings stay on the PC in `%LOCALAPPDATA%\com.althenia.lastclick\readings.csv`. Settings › Data exports them as CSV.
+Windows 10 and 11, x64. Readings stay on your PC.
 
 ## Install
 
-Download `Lastclick_*_x64-setup.exe` from the latest successful [Windows workflow run](../../actions/workflows/windows.yml) (artifact **Lastclick-setup**) and run it. It installs for the current user.
+1. Download `Lastclick-<version>-x64-setup.exe` from the [latest release](https://github.com/Althenia/Lastclick/releases/latest).
+2. Run it. It installs for your user only, so no administrator prompt appears.
+3. Lastclick opens above the tray and adds itself to your startup apps. Click the tray icon to open it again.
 
-## Build
+Prefer no installer? The release also has `Lastclick-<version>-x64-portable.zip`: unzip it anywhere and run `lastclick.exe`.
 
-Requirements: Windows, [Rust](https://rustup.rs) stable, [Bun](https://bun.sh) 1.5, and the Visual Studio C++ build tools.
+## Use
 
-```powershell
-cd app/ui
-bun install
-bun run tauri dev     # run with the Vite dev server
-bun run tauri build   # NSIS installer in target/release/bundle/nsis
-```
+- **Tray icon**: left-click opens the flyout; right-click for Refresh now, Pause notifications for 1 hour, Settings, Analyze or report a mouse, and Quit. Pick a mouse, number or ring icon in Settings › Tray icon.
+- **Now**: the level, when it lasts until, and a forecast chart. Drag the chart, use the arrow keys, or pick a night to see the likely level then.
+- **History**: 24 hours, 7 days or 30 days of readings and your recent charges.
+- **Health**: hours of use per full charge compared with your first charges. It appears after 3 complete discharges and is labeled an estimate.
+- **Settings**: alert levels, an evening reminder, full-screen hold, how often to read the mouse, Start with Windows, and CSV export.
 
-Checks, as CI runs them:
+[How Lastclick works](docs/how-it-works.md) explains the forecast, the health estimate, every notification and where files are kept.
 
-```powershell
-cd app/ui; bun run test; bun run build; cd ../..
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
-```
+## Mouse not found?
 
-## Layout
+Plug in the 2.4 GHz receiver or connect the USB cable, then choose **Check again**; otherwise Lastclick finds it at the next reading, every 5 minutes by default. If your mouse is still not listed, choose **Analyze or report a mouse…** in the tray menu. Lastclick saves a diagnostic report and shows it in Explorer; attach it to an issue at [steel-mouse](https://github.com/yurtemre7/steel-mouse/issues) so the model can be added.
 
-| Path | Contents |
-|---|---|
-| `crates/core` | `lastclick-core`: HID reader (feature `hid`), reading log, analysis, forecast, health, alerts. Portable and tested without a mouse. |
-| `app` | `lastclick`: the Tauri 2 shell: tray, flyout window, notifications, registry. |
-| `app/ui` | Flyout UI: Solid 2, Vite, TypeScript, built with Bun. |
+## Build from source
 
-## Unsupported mouse?
-
-Settings › Data › **Analyze or report a mouse…** saves a diagnostic JSON to Downloads. Attach it to an issue.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT, see [LICENSE](LICENSE). Lastclick includes code from steel-mouse (MIT) and draws its window with GPUI (Apache 2.0); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SteelSeries is a trademark of its owner; Lastclick is not affiliated with SteelSeries.

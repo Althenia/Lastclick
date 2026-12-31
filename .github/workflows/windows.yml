@@ -3,6 +3,7 @@ name: Windows
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -10,18 +11,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-2025
+    timeout-minutes: 90
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v5
-
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.5.0
+          persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -29,74 +32,47 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Install UI dependencies
-        working-directory: app/ui
-        run: bun install --frozen-lockfile
-
-      - name: UI tests
-        working-directory: app/ui
-        run: bun run test
-
-      - name: Rust format
-        run: cargo fmt --all -- --check
-
-      # The Tauri context embeds the built UI, so it must exist before clippy and tests.
-      - name: Build UI
-        working-directory: app/ui
-        run: bun run build
-
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-
-      - name: Rust tests
-        run: cargo test --workspace --all-features
-
-      - name: Build installer
-        working-directory: app/ui
-        run: bun run tauri build
-
-      - name: Install and smoke test
+      - name: NSIS
         run: |
-          $ErrorActionPreference = 'Stop'
-          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          if (-not $setup) { throw 'installer not found' }
-          Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
-          Start-Process $setup.FullName -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Lastclick" -Recurse -Filter lastclick.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw 'installed lastclick.exe not found under %LOCALAPPDATA%\Lastclick' }
-          Write-Host "Installed: $($exe.FullName)"
-
-          $p = Start-Process $exe.FullName -PassThru
-          Start-Sleep -Seconds 12
-          if ($p.HasExited) { throw "Lastclick exited during startup with code $($p.ExitCode)" }
-
-          $data = "$env:LOCALAPPDATA\com.althenia.lastclick"
-          foreach ($f in 'settings.json', 'readings.csv') {
-            if (-not (Test-Path "$data\$f")) { throw "missing $data\$f" }
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
           }
-          Get-Content "$data\readings.csv" | Select-Object -First 3 | ForEach-Object { Write-Host "readings: $_" }
 
-          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name Lastclick -ErrorAction SilentlyContinue
-          if (-not $run) { throw 'Start with Windows was not registered on first run' }
-          Write-Host "Run key: $($run.Lastclick)"
-          if ($run.Lastclick -notlike "*$($exe.Name)*--autostart*") { throw 'Run key does not point at the installed exe with --autostart' }
+      - name: Checks, release build and installer
+        run: ./scripts/windows.ps1
 
-          $p.Refresh()
-          Write-Host ("Lastclick working set: {0:N1} MB" -f ($p.WorkingSet64 / 1MB))
-          $web = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.althenia.lastclick*' }
-          $webMb = ($web | ForEach-Object { (Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64 } | Measure-Object -Sum).Sum / 1MB
-          Write-Host ("WebView2 processes: {0}, working set {1:N1} MB" -f @($web).Count, $webMb)
-
-          # A second launch must hand over to the running instance, not start another tray icon.
-          $second = Start-Process $exe.FullName -PassThru
-          if (-not $second.WaitForExit(10000)) { throw 'second instance did not exit' }
-          Start-Sleep -Seconds 1
-          if ($p.HasExited) { throw 'first instance exited when the second launched' }
-          Write-Host 'Single instance: second launch exited, first still running'
-          Stop-Process -Id $p.Id
+      - name: Install, run and uninstall
+        run: ./scripts/smoke.ps1
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Lastclick-setup
-          path: target/release/bundle/nsis/*-setup.exe
+          name: Lastclick-windows-x64
+          path: target/dist/*
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Lastclick-windows-x64
+          path: dist
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          # The notes are the CHANGELOG section for this version.
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && !/^---$/ {print}' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+          gh release create "$TAG" dist/* --title "Lastclick $version" --notes-file notes.md --verify-tag
