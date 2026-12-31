@@ -72,7 +72,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version="${TAG#v}"
-          # The notes are the CHANGELOG section for this version.
-          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && !/^---$/ {print}' CHANGELOG.md > notes.md
-          test -s notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+          # The notes are docs/release/v<version>.md below its title.
+          page="docs/release/v$version.md"
+          test -f "$page" || { echo "$page is missing"; exit 1; }
+          tail -n +2 "$page" > notes.md
           gh release create "$TAG" dist/* --title "Lastclick $version" --notes-file notes.md --verify-tag

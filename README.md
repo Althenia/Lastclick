@@ -1,35 +1,53 @@
 # Lastclick
 
-SteelSeries wireless mouse battery in the Windows tray. Lastclick shows the level at a glance, tells you when the mouse will run out at your usual pace, keeps a history of charges and tracks battery health over months. It reads the mouse through its 2.4 GHz receiver, the USB cable or Bluetooth, and does not need SteelSeries GG. Device support and the battery protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
+[![Releases](https://img.shields.io/github/v/release/Althenia/Lastclick?style=flat&color=22B77C)](https://github.com/Althenia/Lastclick/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-Windows%2010%20%7C%2011%20x64-22B77C)
 
-Windows 10 and 11, x64. Readings stay on your PC.
+**SteelSeries wireless mouse battery in the Windows tray.** Lastclick shows the level at a glance, tells you when the mouse will run out at your usual pace, keeps a history of charges and tracks battery health over months. It does not need SteelSeries GG.
 
-## Install
+<p align="center">
+  <img src="./docs/images/flyout-now-dark.png" alt="The Lastclick flyout in dark mode with sample readings: a 61% ring, &quot;Lasts until ~Sat 11:00&quot;, and a forecast chart with the 20% alert line." width="320">
+  <img src="./docs/images/flyout-health-light.png" alt="The Health tab in light mode with sample readings: 94% estimated health, hours of use per charge for 11 charges against the first five." width="320">
+</p>
 
-1. Download `Lastclick-<version>-x64-setup.exe` from the [latest release](https://github.com/Althenia/Lastclick/releases/latest).
-2. Run it. It installs for your user only, so no administrator prompt appears.
-3. Lastclick opens above the tray and adds itself to your startup apps. Click the tray icon to open it again.
+## Who it is for
 
-Prefer no installer? The release also has `Lastclick-<version>-x64-portable.zip`: unzip it anywhere and run `lastclick.exe`.
+Lastclick is for people who use a SteelSeries wireless mouse on Windows and want to charge it before it dies, not after.
 
-## Use
+- It reads the mouse through its 2.4 GHz receiver, the USB cable or Bluetooth.
+- The forecast learns when you use the mouse, so a quiet night does not count as drain.
+- Notifications warn at your low and critical levels, remind you the evening before a day that would run out, and wait while you play full screen.
+- Readings stay on your PC in one CSV file. Nothing is uploaded.
 
-- **Tray icon**: left-click opens the flyout; right-click for Refresh now, Pause notifications for 1 hour, Settings, Analyze or report a mouse, and Quit. Pick a mouse, number or ring icon in Settings › Tray icon.
-- **Now**: the level, when it lasts until, and a forecast chart. Drag the chart, use the arrow keys, or pick a night to see the likely level then.
-- **History**: 24 hours, 7 days or 30 days of readings and your recent charges.
-- **Health**: hours of use per full charge compared with your first charges. It appears after 3 complete discharges and is labeled an estimate.
-- **Settings**: alert levels, an evening reminder, full-screen hold, how often to read the mouse, Start with Windows, and CSV export.
+## Quick start
 
-[How Lastclick works](docs/how-it-works.md) explains the forecast, the health estimate, every notification and where files are kept.
+Download `Lastclick-0.1.0-x64-setup.exe` from [Lastclick 0.1.0](https://github.com/Althenia/Lastclick/releases/tag/v0.1.0) and run it. It installs for your user only, so Windows does not ask for administrator rights. The installer is not code-signed, so check its SHA-256 first; the [installation guide](docs/INSTALL-GUIDE.md) shows how.
 
-## Mouse not found?
+Lastclick opens above the tray and adds itself to your startup apps.
 
-Plug in the 2.4 GHz receiver, connect the USB cable or pair the mouse in Windows Settings › Bluetooth & devices, then choose **Check again**; otherwise Lastclick finds it at the next reading, every 5 minutes by default. If your mouse is still not listed, choose **Analyze or report a mouse…** in the tray menu. Lastclick saves a diagnostic report and shows it in Explorer; attach it to an issue at [steel-mouse](https://github.com/yurtemre7/steel-mouse/issues) so the model can be added.
+| Do this | With |
+| --- | --- |
+| Open the flyout | Click the tray icon |
+| Refresh, pause notifications or quit | Right-click the tray icon |
+| See the likely level at a time | Drag the forecast chart, or press the arrow keys |
+| Change alerts, icon style or startup | **Settings** tab |
+| Close the flyout | Esc, or click elsewhere |
+
+## Documentation
+
+| Page | Covers |
+| --- | --- |
+| [Installation](docs/INSTALL-GUIDE.md) | Download checks, install, portable copy, update, uninstall and problems |
+| [Using Lastclick](docs/USING.md) | The tray icon, each tab and every setting |
+| [How it works](docs/how-it-works.md) | Readings, forecast, health, notifications and files |
+| [Release notes](docs/release/README.md) | What changed in each version |
+| [Documentation index](docs/README.md) | Every page |
 
 ## Build from source
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+On Windows with Git, Rust 1.100 or later, the Visual Studio C++ build tools and NSIS 3, run `.\scripts\windows.ps1`. It writes the installer and portable zip to `target\dist`. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Lastclick includes code from steel-mouse (MIT) and draws its window with GPUI (Apache 2.0); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SteelSeries is a trademark of its owner; Lastclick is not affiliated with SteelSeries.
+Lastclick is licensed under the MIT License. See [LICENSE](./LICENSE) for the text and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the code from [steel-mouse](https://github.com/yurtemre7/steel-mouse) (MIT) and [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) (Apache 2.0) it includes. SteelSeries is a trademark of its owner; Lastclick is not affiliated with SteelSeries.

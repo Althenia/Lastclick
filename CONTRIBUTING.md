@@ -10,6 +10,7 @@ Lastclick is a Rust workspace:
 | `installer/lastclick.nsi` | The per-user NSIS installer. |
 | `scripts/windows.ps1` | Checks, release build and installer, as CI runs them. |
 | `scripts/smoke.ps1` | Installs, runs and uninstalls the build on a disposable machine. |
+| `docs` | User guides and [release notes](docs/release/README.md). |
 
 ## Build and run on Windows
 
@@ -42,7 +43,7 @@ The flyout, charts and tray icons compile and render on macOS so they can be rev
 cargo test -p lastclick --test screens --features gpui_platform/font-kit,gpui_platform/runtime_shaders,gpui_platform/test-support -- /tmp/lastclick-screens
 ```
 
-This writes one PNG per state and theme (20 images) to the folder you pass. The tray, notifications, registry and HID access are Windows-only and need a Windows run.
+This writes one PNG per state and theme (24 images) to the folder you pass. The tray, notifications, registry and HID access are Windows-only and need a Windows run.
 
 ## Adding a mouse
 
@@ -50,5 +51,6 @@ Device IDs and protocols live in `crates/core/src/protocol/devices.rs`, copied f
 
 ## Releases
 
-1. Move the entries under a new `## [x.y.z] - YYYY-MM-DD` heading in `CHANGELOG.md` and set `version` in the root `Cargo.toml`.
-2. Merge to `main`, then push a tag `vx.y.z`. CI builds and tests on Windows and publishes the installer and zip with that CHANGELOG section as the release notes.
+1. Set `version` in the root `Cargo.toml`, write `docs/release/vx.y.z.md` and add it to [docs/release/README.md](docs/release/README.md).
+2. Point the Quick start in `README.md` and the version and hashes in `docs/INSTALL-GUIDE.md` at the new release.
+3. Merge to `main`, then push a tag `vx.y.z`. CI builds and tests on Windows and publishes the installer and zip with that page as the release notes.
