@@ -1,0 +1,102 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install UI dependencies
+        working-directory: app/ui
+        run: bun install --frozen-lockfile
+
+      - name: UI tests
+        working-directory: app/ui
+        run: bun run test
+
+      - name: Rust format
+        run: cargo fmt --all -- --check
+
+      # The Tauri context embeds the built UI, so it must exist before clippy and tests.
+      - name: Build UI
+        working-directory: app/ui
+        run: bun run build
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Rust tests
+        run: cargo test --workspace --all-features
+
+      - name: Build installer
+        working-directory: app/ui
+        run: bun run tauri build
+
+      - name: Install and smoke test
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $setup) { throw 'installer not found' }
+          Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\SteelMouse" -Recurse -Filter steelmouse.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'installed steelmouse.exe not found under %LOCALAPPDATA%\SteelMouse' }
+          Write-Host "Installed: $($exe.FullName)"
+
+          $p = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) { throw "SteelMouse exited during startup with code $($p.ExitCode)" }
+
+          $data = "$env:LOCALAPPDATA\com.althenia.steelmouse"
+          foreach ($f in 'settings.json', 'readings.csv') {
+            if (-not (Test-Path "$data\$f")) { throw "missing $data\$f" }
+          }
+          Get-Content "$data\readings.csv" | Select-Object -First 3 | ForEach-Object { Write-Host "readings: $_" }
+
+          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name SteelMouse -ErrorAction SilentlyContinue
+          if (-not $run) { throw 'Start with Windows was not registered on first run' }
+          Write-Host "Run key: $($run.SteelMouse)"
+          if ($run.SteelMouse -notlike "*$($exe.Name)*--autostart*") { throw 'Run key does not point at the installed exe with --autostart' }
+
+          $p.Refresh()
+          Write-Host ("SteelMouse working set: {0:N1} MB" -f ($p.WorkingSet64 / 1MB))
+          $web = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.althenia.steelmouse*' }
+          $webMb = ($web | ForEach-Object { (Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64 } | Measure-Object -Sum).Sum / 1MB
+          Write-Host ("WebView2 processes: {0}, working set {1:N1} MB" -f @($web).Count, $webMb)
+
+          # A second launch must hand over to the running instance, not start another tray icon.
+          $second = Start-Process $exe.FullName -PassThru
+          if (-not $second.WaitForExit(10000)) { throw 'second instance did not exit' }
+          Start-Sleep -Seconds 1
+          if ($p.HasExited) { throw 'first instance exited when the second launched' }
+          Write-Host 'Single instance: second launch exited, first still running'
+          Stop-Process -Id $p.Id
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SteelMouse-setup
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error

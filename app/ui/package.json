@@ -1,0 +1,25 @@
+{
+  "name": "steelmouse-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "TZ=Asia/Bangkok bun test",
+    "tauri": "cd .. && tauri"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.6",
+    "@tauri-apps/api": "2.13.0",
+    "solid-js": "2.0.6"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@solidjs/babel-plugin": "^2.0.5",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "8.4.6"
+  }
+}
