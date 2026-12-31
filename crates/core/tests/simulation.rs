@@ -3,10 +3,10 @@
 //! 08:00, and it is charged at 40 points per hour whenever it drops to 15%.
 
 use chrono::FixedOffset;
-use steelmouse_core::analysis::{self, Clock, HOUR, crossing};
-use steelmouse_core::settings::Settings;
-use steelmouse_core::snapshot::{self, Autostart, Live, Status};
-use steelmouse_core::store::{Record, State, Store};
+use lastclick_core::analysis::{self, Clock, HOUR, crossing};
+use lastclick_core::settings::Settings;
+use lastclick_core::snapshot::{self, Autostart, Live, Status};
+use lastclick_core::store::{Record, State, Store};
 
 const MOUSE: &str = "Aerox 5 Wireless";
 const POLL: i64 = 300;
@@ -275,7 +275,7 @@ fn snapshot_and_tooltip_for_each_status() {
     let reading = Live {
         status: Status::Reading,
         mouse: Some(MOUSE.into()),
-        connection: Some(steelmouse_core::protocol::Connection::Wireless),
+        connection: Some(lastclick_core::protocol::Connection::Wireless),
         level: Some(sim.reported()),
         charging: false,
         read_at: Some(now),
@@ -297,12 +297,12 @@ fn snapshot_and_tooltip_for_each_status() {
 
     let none = Live { status: Status::None, mouse: None, connection: None, level: None, ..reading };
     let snap = snapshot::build(&sim.records, &none, &s, Autostart::default(), Some(now - 5), now, &clock);
-    assert_eq!(snapshot::tooltip(&snap, &clock), "SteelMouse · no mouse found");
+    assert_eq!(snapshot::tooltip(&snap, &clock), "Lastclick · no mouse found");
     assert_eq!(snap.mouse.as_deref(), Some(MOUSE), "history stays attached to the last mouse");
     assert!(snap.forecast.is_none() && snap.paused_until.is_none());
 
     let empty = snapshot::build(&[], &Live::default(), &s, Autostart::default(), None, now, &clock);
-    assert_eq!(snapshot::tooltip(&empty, &clock), "SteelMouse · looking for your mouse");
+    assert_eq!(snapshot::tooltip(&empty, &clock), "Lastclick · looking for your mouse");
     assert!(empty.hours.iter().all(|b| b.v.is_none()));
 }
 
@@ -312,7 +312,7 @@ fn store_round_trip_feeds_the_same_analysis() {
     let mut sim = Sim::new(100.0, 6.0);
     let now = START + 3 * 86_400;
     sim.run(START, now, &clock);
-    let dir = std::env::temp_dir().join(format!("steelmouse-sim-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lastclick-sim-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let mut store = Store::open(dir.join("readings.csv")).unwrap();
     for r in &sim.records {

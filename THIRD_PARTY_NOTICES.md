@@ -1,6 +1,6 @@
 # Third-party notices
 
-SteelMouse reuses code from [steel-mouse](https://github.com/yurtemre7/steel-mouse) by Emre Yurtseven:
+Lastclick reuses code from [steel-mouse](https://github.com/yurtemre7/steel-mouse) by Emre Yurtseven:
 
 - `crates/core/src/protocol/devices.rs`: the SteelSeries device table, copied as is.
 - `crates/core/src/protocol/mod.rs`: the battery reply decoders, adapted.

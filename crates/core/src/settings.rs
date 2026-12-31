@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn round_trip_and_corrupt_file() {
-        let dir = std::env::temp_dir().join(format!("steelmouse-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lastclick-settings-{}", std::process::id()));
         let p = dir.join("settings.json");
         assert_eq!(Settings::load(&p), None);
         let s = Settings { sound: true, poll_minutes: 60, ..Settings::default() };

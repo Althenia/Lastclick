@@ -163,7 +163,7 @@ impl Reader {
                 devices.push(entry);
             }
         }
-        json!({ "tool": "SteelMouse diagnostic", "version": 1, "devices": devices })
+        json!({ "tool": "Lastclick diagnostic", "version": 1, "devices": devices })
     }
 }
 

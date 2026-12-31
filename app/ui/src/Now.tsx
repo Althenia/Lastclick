@@ -17,7 +17,7 @@ export function NoMouse() {
     <div class="empty">
       <div class="mark"><Mark size={64} /></div>
       <h3>No SteelSeries wireless mouse found</h3>
-      <p>Plug in the 2.4 GHz receiver or connect the USB cable. SteelMouse picks the mouse up on its own.</p>
+      <p>Plug in the 2.4 GHz receiver or connect the USB cable. Lastclick picks the mouse up on its own.</p>
       <div class="row-btns center">
         <button class="btn primary" type="button" onClick={() => app.refresh()}>Check again</button>
         <button class="btn" type="button" onClick={() => app.analyze()}>Report an unsupported mouse…</button>
@@ -38,7 +38,7 @@ export function Now() {
           <div class="empty">
             <div class="mark"><Mark size={64} /></div>
             <h3>Looking for your mouse…</h3>
-            <p>SteelMouse is reading the receiver.</p>
+            <p>Lastclick is reading the receiver.</p>
           </div>
         ) : (
           <NoMouse />
@@ -68,7 +68,7 @@ function Reading() {
     if (V.charging) {
       return {
         title: chargeRate && lv < 100 ? "Charging · full in " + dur((100 - lv) / chargeRate) : lv >= 100 ? "Fully charged" : "Charging",
-        sub: e != null ? "Then lasts until ~" + W(e) + " at your usual pace." : chargeRate ? "" : "SteelMouse is timing this charge.",
+        sub: e != null ? "Then lasts until ~" + W(e) + " at your usual pace." : chargeRate ? "" : "Lastclick is timing this charge.",
         pill: ["var(--charge)", V.connection === "cable" ? "Charging over USB" : "Charging"],
       };
     }
@@ -170,7 +170,7 @@ function SoFar() {
         <Chart id="fr" x0={-back()} x1={0} now={app.view().now} past={app.hist().slice(-(back() + 1))} low={app.view().settings.low} label="Battery readings so far" />
       </div>
       <p class="readout">
-        <Show when={app.view().learning}>Keep SteelMouse running; it reads quietly in the background and the forecast unlocks after about a day.</Show>
+        <Show when={app.view().learning}>Keep Lastclick running; it reads quietly in the background and the forecast unlocks after about a day.</Show>
       </p>
     </section>
   );

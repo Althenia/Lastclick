@@ -1,6 +1,6 @@
 [package]
-name = "steelmouse-core"
-description = "Battery protocol, reading log, forecast and health for SteelMouse"
+name = "lastclick-core"
+description = "Battery protocol, reading log, forecast and health for Lastclick"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

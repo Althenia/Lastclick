@@ -1,5 +1,5 @@
 [package]
-name = "steelmouse"
+name = "lastclick"
 description = "SteelSeries mouse battery in the Windows tray"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ publish.workspace = true
 tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-steelmouse-core = { workspace = true, features = ["hid"] }
+lastclick-core = { workspace = true, features = ["hid"] }
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true

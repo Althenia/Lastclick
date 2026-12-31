@@ -114,10 +114,10 @@ export function SettingsPanel() {
   const auto = () => v().autostart;
   const startHelp = () =>
     auto().blocked
-      ? "Turned off in Windows Settings › Apps › Startup. Turn SteelMouse on there."
+      ? "Turned off in Windows Settings › Apps › Startup. Turn Lastclick on there."
       : auto().enabled
-        ? "Adds SteelMouse to your startup apps. No administrator rights needed."
-        : "SteelMouse runs only when you open it.";
+        ? "Adds Lastclick to your startup apps. No administrator rights needed."
+        : "Lastclick runs only when you open it.";
   const setAuto = async (on: boolean) => {
     try {
       app.apply(await api.setAutostart(on));
@@ -142,7 +142,7 @@ export function SettingsPanel() {
     try {
       app.apply(await api.resetHistory());
       setConfirmReset(false);
-      setDataNote({ text: "History deleted. SteelMouse starts learning again." });
+      setDataNote({ text: "History deleted. Lastclick starts learning again." });
     } catch (e) {
       setDataNote({ text: String(e), err: true });
     }
@@ -238,7 +238,7 @@ export function SettingsPanel() {
         <Status note={dataNote()} />
         <div class="set"><button class="btn" type="button" onClick={() => app.analyze()}>Analyze or report a mouse…</button></div>
         <Status note={app.analyzeNote()} />
-        <span class="help">SteelMouse {v().version} · based on steel-mouse by Emre Yurtseven (MIT)</span>
+        <span class="help">Lastclick {v().version} · based on steel-mouse by Emre Yurtseven (MIT)</span>
       </section>
     </>
   );

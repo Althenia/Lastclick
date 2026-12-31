@@ -1,14 +1,14 @@
 //! Windows integration: startup entry, notifications, taskbar theme, DPI and full-screen state.
-//! SteelMouse ships for Windows only; the non-Windows stubs exist so the shared code can be
+//! Lastclick ships for Windows only; the non-Windows stubs exist so the shared code can be
 //! compiled and unit-tested on a development Mac.
 
-use steelmouse_core::alerts::{Action, Notice};
-use steelmouse_core::snapshot::Autostart;
+use lastclick_core::alerts::{Action, Notice};
+use lastclick_core::snapshot::Autostart;
 
 #[cfg(windows)]
-const APP_ID: &str = "com.althenia.steelmouse";
+const APP_ID: &str = "com.althenia.lastclick";
 #[cfg(windows)]
-const RUN_VALUE: &str = "SteelMouse";
+const RUN_VALUE: &str = "Lastclick";
 pub const AUTOSTART_ARG: &str = "--autostart";
 
 #[cfg(windows)]
@@ -106,7 +106,7 @@ mod imp {
         for a in &n.actions {
             toast = match a {
                 Action::Snooze => toast.add_button("Snooze 1 hour", "snooze"),
-                Action::Open => toast.add_button("Open SteelMouse", "open"),
+                Action::Open => toast.add_button("Open Lastclick", "open"),
                 Action::Dismiss => toast.add_button("Dismiss", "dismiss"),
             };
         }

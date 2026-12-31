@@ -1,4 +1,4 @@
-//! SteelMouse core: everything that does not need a window.
+//! Lastclick core: everything that does not need a window.
 
 pub mod alerts;
 pub mod analysis;

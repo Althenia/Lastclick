@@ -9,7 +9,7 @@ function How() {
       <summary>How health is measured</summary>
       <p>
         SteelSeries mice report only a battery percentage and whether they are charging. There is no voltage, capacity or cycle count to read.
-        SteelMouse times every discharge in hours the mouse is awake, scales partial discharges to a full charge, and compares your latest five
+        Lastclick times every discharge in hours the mouse is awake, scales partial discharges to a full charge, and compares your latest five
         charges with your first five.
       </p>
       <p>RGB lighting, polling rate and cable use all move the number, so treat it as a trend, not a lab measurement.</p>

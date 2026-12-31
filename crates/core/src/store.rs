@@ -9,7 +9,7 @@ use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 
 pub const HEARTBEAT_SECS: i64 = 30 * 60;
-const HEADER: &str = "# SteelMouse readings v1: unix_seconds,state,level,mouse";
+const HEADER: &str = "# Lastclick readings v1: unix_seconds,state,level,mouse";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
@@ -21,7 +21,7 @@ pub enum State {
     Asleep,
     /// No supported mouse connected.
     NoMouse,
-    /// SteelMouse stopped; nothing is known until the next line.
+    /// Lastclick stopped; nothing is known until the next line.
     Quit,
 }
 
@@ -211,7 +211,7 @@ mod tests {
     use super::*;
 
     fn tmp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("steelmouse-store-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lastclick-store-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("readings.csv")
     }

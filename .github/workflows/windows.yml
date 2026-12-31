@@ -62,28 +62,28 @@ jobs:
           if (-not $setup) { throw 'installer not found' }
           Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\SteelMouse" -Recurse -Filter steelmouse.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw 'installed steelmouse.exe not found under %LOCALAPPDATA%\SteelMouse' }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Lastclick" -Recurse -Filter lastclick.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'installed lastclick.exe not found under %LOCALAPPDATA%\Lastclick' }
           Write-Host "Installed: $($exe.FullName)"
 
           $p = Start-Process $exe.FullName -PassThru
           Start-Sleep -Seconds 12
-          if ($p.HasExited) { throw "SteelMouse exited during startup with code $($p.ExitCode)" }
+          if ($p.HasExited) { throw "Lastclick exited during startup with code $($p.ExitCode)" }
 
-          $data = "$env:LOCALAPPDATA\com.althenia.steelmouse"
+          $data = "$env:LOCALAPPDATA\com.althenia.lastclick"
           foreach ($f in 'settings.json', 'readings.csv') {
             if (-not (Test-Path "$data\$f")) { throw "missing $data\$f" }
           }
           Get-Content "$data\readings.csv" | Select-Object -First 3 | ForEach-Object { Write-Host "readings: $_" }
 
-          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name SteelMouse -ErrorAction SilentlyContinue
+          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name Lastclick -ErrorAction SilentlyContinue
           if (-not $run) { throw 'Start with Windows was not registered on first run' }
-          Write-Host "Run key: $($run.SteelMouse)"
-          if ($run.SteelMouse -notlike "*$($exe.Name)*--autostart*") { throw 'Run key does not point at the installed exe with --autostart' }
+          Write-Host "Run key: $($run.Lastclick)"
+          if ($run.Lastclick -notlike "*$($exe.Name)*--autostart*") { throw 'Run key does not point at the installed exe with --autostart' }
 
           $p.Refresh()
-          Write-Host ("SteelMouse working set: {0:N1} MB" -f ($p.WorkingSet64 / 1MB))
-          $web = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.althenia.steelmouse*' }
+          Write-Host ("Lastclick working set: {0:N1} MB" -f ($p.WorkingSet64 / 1MB))
+          $web = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.althenia.lastclick*' }
           $webMb = ($web | ForEach-Object { (Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64 } | Measure-Object -Sum).Sum / 1MB
           Write-Host ("WebView2 processes: {0}, working set {1:N1} MB" -f @($web).Count, $webMb)
 
@@ -97,6 +97,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SteelMouse-setup
+          name: Lastclick-setup
           path: target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error

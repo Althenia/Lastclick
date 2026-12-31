@@ -141,8 +141,8 @@ pub fn build(
 pub fn tooltip(s: &Snapshot, clock: &dyn Clock) -> String {
     let name = s.mouse.as_deref().unwrap_or("Mouse");
     let text = match (s.status, s.level) {
-        (Status::None, _) => "SteelMouse · no mouse found".to_string(),
-        (Status::Starting, None) => "SteelMouse · looking for your mouse".to_string(),
+        (Status::None, _) => "Lastclick · no mouse found".to_string(),
+        (Status::Starting, None) => "Lastclick · looking for your mouse".to_string(),
         (Status::Asleep, Some(l)) => format!("{name} · asleep · last reading {l}%"),
         (Status::Asleep, None) => format!("{name} · asleep"),
         (_, None) => format!("{name} · no reading yet"),

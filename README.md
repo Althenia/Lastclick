@@ -1,4 +1,4 @@
-# SteelMouse
+# Lastclick
 
 Windows tray app for SteelSeries wireless mice. It shows the battery level in the tray, forecasts when the mouse will run out at your usual pace, keeps a history of charges, and estimates battery health over months. It reads the mouse over USB HID and does not need SteelSeries GG. Device support and the HID protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
 
@@ -13,11 +13,11 @@ Windows 10 and 11 only.
 - **Notifications**: low and critical alerts, fully charged, and an evening reminder when tomorrow's usual use would cross your low alert. Held during full-screen games.
 - **Start with Windows**: per-user Run key, no administrator rights. The switch reports when Windows Settings › Apps › Startup has turned it off.
 
-Readings stay on the PC in `%LOCALAPPDATA%\com.althenia.steelmouse\readings.csv`. Settings › Data exports them as CSV.
+Readings stay on the PC in `%LOCALAPPDATA%\com.althenia.lastclick\readings.csv`. Settings › Data exports them as CSV.
 
 ## Install
 
-Download `SteelMouse_*_x64-setup.exe` from the latest successful [Windows workflow run](../../actions/workflows/windows.yml) (artifact **SteelMouse-setup**) and run it. It installs for the current user.
+Download `Lastclick_*_x64-setup.exe` from the latest successful [Windows workflow run](../../actions/workflows/windows.yml) (artifact **Lastclick-setup**) and run it. It installs for the current user.
 
 ## Build
 
@@ -43,8 +43,8 @@ cargo test --workspace --all-features
 
 | Path | Contents |
 |---|---|
-| `crates/core` | `steelmouse-core`: HID reader (feature `hid`), reading log, analysis, forecast, health, alerts. Portable and tested without a mouse. |
-| `app` | `steelmouse`: the Tauri 2 shell: tray, flyout window, notifications, registry. |
+| `crates/core` | `lastclick-core`: HID reader (feature `hid`), reading log, analysis, forecast, health, alerts. Portable and tested without a mouse. |
+| `app` | `lastclick`: the Tauri 2 shell: tray, flyout window, notifications, registry. |
 | `app/ui` | Flyout UI: Solid 2, Vite, TypeScript, built with Bun. |
 
 ## Unsupported mouse?

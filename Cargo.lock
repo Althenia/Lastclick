@@ -1730,6 +1730,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "lastclick"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "chrono",
+ "lastclick-core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+ "tauri-winrt-notification",
+ "tiny-skia",
+ "windows-sys 0.61.2",
+ "winreg",
+]
+
+[[package]]
+name = "lastclick-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "hidapi",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "libappindicator"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2894,34 +2922,6 @@ name = "static_vcruntime"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
-
-[[package]]
-name = "steelmouse"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "chrono",
- "serde",
- "serde_json",
- "steelmouse-core",
- "tauri",
- "tauri-build",
- "tauri-plugin-single-instance",
- "tauri-winrt-notification",
- "tiny-skia",
- "windows-sys 0.61.2",
- "winreg",
-]
-
-[[package]]
-name = "steelmouse-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "hidapi",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "strict-num"

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-/** Mirrors `steelmouse_core::snapshot::Snapshot` plus the shell's `View` fields. Times are unix seconds. */
+/** Mirrors `lastclick_core::snapshot::Snapshot` plus the shell's `View` fields. Times are unix seconds. */
 export type Status = "starting" | "reading" | "asleep" | "none";
 export type TrayStyle = "mouse" | "number" | "ring";
 

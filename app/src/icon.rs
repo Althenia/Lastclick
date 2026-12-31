@@ -2,7 +2,7 @@
 //! (16, 20, 24 or 32 px), so every scale gets crisp pixels instead of a resampled bitmap.
 
 use ab_glyph::{Font, FontVec, OutlineCurve};
-use steelmouse_core::settings::TrayStyle;
+use lastclick_core::settings::TrayStyle;
 use tiny_skia::{Color, FillRule, LineCap, LineJoin, Mask, Paint, Path, PathBuilder, Pixmap, Rect, Stroke, Transform};
 
 #[derive(Debug, Clone, Copy, PartialEq)]

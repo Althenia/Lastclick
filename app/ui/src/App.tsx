@@ -29,12 +29,12 @@ const TABS: [Tab, string][] = [["now", "Now"], ["history", "History"], ["health"
 const CONN = { wireless: "2.4 GHz", cable: "USB cable", bluetooth: "Bluetooth" } as const;
 
 declare global {
-  interface Window { __SM_TAB?: string }
+  interface Window { __LASTCLICK_TAB?: string }
 }
 
 export function App() {
   const [view, setView] = createSignal<View | null>(null);
-  const [tab, setTab] = createSignal<Tab>((window.__SM_TAB as Tab) || "now");
+  const [tab, setTab] = createSignal<Tab>((window.__LASTCLICK_TAB as Tab) || "now");
 
   onSettled(() => {
     const off: (() => void)[] = [];
@@ -79,7 +79,7 @@ function Shell(props: { view: Accessor<View>; setView: (v: View) => void; tab: T
   const tabs = createMemo(() => (view().status === "none" && !view().records ? TABS.filter(t => t[0] === "now" || t[0] === "settings") : TABS));
   const current = createMemo<Tab>(() => (tabs().some(t => t[0] === props.tab) ? props.tab : "now"));
 
-  const name = () => (view().status === "none" || !view().mouse ? "SteelMouse" : view().mouse!);
+  const name = () => (view().status === "none" || !view().mouse ? "Lastclick" : view().mouse!);
   const metaText = () => {
     const m = meta();
     if (m) return m.text;
@@ -193,7 +193,7 @@ function Shell(props: { view: Accessor<View>; setView: (v: View) => void; tab: T
             <RefreshIcon />
           </button>
         </header>
-        <div class="tabs" role="tablist" id="tabs" aria-label="SteelMouse" onKeyDown={onTabKey}>
+        <div class="tabs" role="tablist" id="tabs" aria-label="Lastclick" onKeyDown={onTabKey}>
           <For each={tabs()}>
             {t => (
               <button

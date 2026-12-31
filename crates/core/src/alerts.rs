@@ -147,7 +147,7 @@ impl AlertState {
         now: i64,
         clock: &dyn Clock,
     ) -> Notice {
-        let mut body = String::from("This is how SteelMouse alerts look.");
+        let mut body = String::from("This is how Lastclick alerts look.");
         if let Some(h) = forecast.and_then(|f| crossing(f, s.low as f64)).filter(|&h| h > 0.0) {
             body.push_str(&format!(" Next real alert around {}.", when(at_hours(now, h), now, clock)));
         } else if mouse.is_none() {
@@ -324,6 +324,6 @@ mod tests {
         let n = AlertState::default().evaluate(&s, &i, &c);
         assert_eq!(n[0].body, "Empty in about 9 h, around today 23:00. Plug in when you can.");
         let t = AlertState::default().test_notice(&s, Some("Aerox 5 Wireless"), Some(&line(60.0, 2.0)), NOW, &c);
-        assert_eq!(t.body, "This is how SteelMouse alerts look. Next real alert around tomorrow 10:00.");
+        assert_eq!(t.body, "This is how Lastclick alerts look. Next real alert around tomorrow 10:00.");
     }
 }

@@ -5,16 +5,16 @@ mod platform;
 
 use ab_glyph::FontVec;
 use chrono::Local;
+use lastclick_core::alerts::{Action, AlertState, Input, Notice};
+use lastclick_core::reader::{Poll, Reader};
+use lastclick_core::settings::{Settings, TrayStyle};
+use lastclick_core::snapshot::{self, Live, Snapshot, Status};
+use lastclick_core::store::{Record, State, Store};
 use serde::Serialize;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
-use steelmouse_core::alerts::{Action, AlertState, Input, Notice};
-use steelmouse_core::reader::{Poll, Reader};
-use steelmouse_core::settings::{Settings, TrayStyle};
-use steelmouse_core::snapshot::{self, Live, Snapshot, Status};
-use steelmouse_core::store::{Record, State, Store};
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -283,7 +283,7 @@ fn open_flyout(app: &AppHandle, tab: Option<&str>, anchor: Option<PhysicalPositi
     let bg = if light { Color(250, 250, 252, 255) } else { Color(31, 32, 40, 255) };
     let tab = tab.unwrap_or("now");
     let built = WebviewWindowBuilder::new(app, FLYOUT, WebviewUrl::App("index.html".into()))
-        .title("SteelMouse")
+        .title("Lastclick")
         .inner_size(WIDTH, 560.0)
         .decorations(false)
         .resizable(false)
@@ -293,7 +293,7 @@ fn open_flyout(app: &AppHandle, tab: Option<&str>, anchor: Option<PhysicalPositi
         .visible(false)
         .focused(false)
         .background_color(bg)
-        .initialization_script(format!("window.__SM_TAB = {};", serde_json::to_string(tab).unwrap_or_default()))
+        .initialization_script(format!("window.__LASTCLICK_TAB = {};", serde_json::to_string(tab).unwrap_or_default()))
         .build();
     let win = match built {
         Ok(w) => w,
@@ -409,7 +409,7 @@ struct Exported {
 #[tauri::command(async)]
 fn export_history(app: AppHandle) -> Result<Exported, String> {
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
-    let stem = format!("steelmouse-history-{}", Local::now().format("%Y-%m-%d"));
+    let stem = format!("lastclick-history-{}", Local::now().format("%Y-%m-%d"));
     let mut path = dir.join(format!("{stem}.csv"));
     let mut n = 2;
     while path.exists() {
@@ -510,16 +510,16 @@ fn base64(bytes: &[u8]) -> String {
 // ---- Startup -------------------------------------------------------------------------------
 
 fn data_dir(app: &AppHandle) -> PathBuf {
-    app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("SteelMouse"))
+    app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("Lastclick"))
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open SteelMouse", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "Open Lastclick", true, None::<&str>)?;
     let refresh = MenuItem::with_id(app, "refresh", "Refresh now", true, None::<&str>)?;
     let pause = CheckMenuItem::with_id(app, "pause", "Pause notifications for 1 hour", true, false, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let diagnose = MenuItem::with_id(app, "analyze", "Analyze or report a mouse…", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit SteelMouse", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Lastclick", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &refresh, &pause, &settings, &sep, &diagnose, &quit])?;
     *lock(&shared(app).pause) = Some(pause);
@@ -539,7 +539,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let size = first.width();
     TrayIconBuilder::with_id(TRAY)
         .icon(Image::new_owned(icon::rgba(&first), size, size))
-        .tooltip("SteelMouse")
+        .tooltip("Lastclick")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, ev| match ev.id().as_ref() {
@@ -634,7 +634,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("SteelMouse failed to start")
+        .expect("Lastclick failed to start")
         .run(|app, event| match event {
             // Closing the flyout must not end a tray app.
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
