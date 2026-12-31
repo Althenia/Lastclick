@@ -1,0 +1,43 @@
+[package]
+name = "lastclick"
+description = "SteelSeries mouse battery in the Windows tray"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lastclick-core = { workspace = true, features = ["hid"] }
+serde_json.workspace = true
+chrono.workspace = true
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+async-channel = "2.5.0"
+tiny-skia = "0.12.0"
+ab_glyph = "0.2.33"
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = "0.29.0"
+raw-window-handle = "0.6"
+winreg = "0.56.0"
+tauri-winrt-notification = "0.9.0"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Threading",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+] }
+
+[build-dependencies]
+embed-resource = "3"
+
+# Renders the flyout to PNG for review. GPUI needs the main thread, so no libtest harness.
+[[test]]
+name = "screens"
+harness = false

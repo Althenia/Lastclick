@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# GPUI 0.3 uses str::trim_prefix, which Rust 1.98 lacks.
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+lastclick-core = { path = "crates/core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+panic = "abort"
