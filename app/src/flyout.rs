@@ -612,11 +612,27 @@ impl Flyout {
             if s.status == Status::Starting {
                 return self.empty_state("Looking for your mouse…", "Lastclick is reading the receiver.").into_any_element();
             }
+            // Found, but no level yet: say so, rather than claim there is no mouse.
+            if let (Status::Asleep, Some(name)) = (s.status, &s.mouse) {
+                let body = if s.connection == Some(Connection::Bluetooth) {
+                    "Connected over Bluetooth. Windows has not reported its battery yet; move the mouse and check again."
+                } else {
+                    "The receiver is plugged in but the mouse did not answer. Move or click it to wake it, then check again."
+                };
+                let note = self.note(&self.analyze_note);
+                return self
+                    .empty_state(&format!("{name} is asleep"), body)
+                    .child(div().flex().justify_center().mt(px(8.)).child(
+                        self.button("check", "Check again", Btn::Primary).on_click(cx.listener(|me, _: &ClickEvent, _, cx| me.refresh(cx))),
+                    ))
+                    .children(note)
+                    .into_any_element();
+            }
             let note = self.note(&self.analyze_note);
             return self
                 .empty_state(
                     "No SteelSeries wireless mouse found",
-                    "Plug in the 2.4 GHz receiver or connect the USB cable. Lastclick picks the mouse up on its own.",
+                    "Plug in the 2.4 GHz receiver, connect the USB cable or pair the mouse over Bluetooth. Lastclick picks it up on its own.",
                 )
                 .child(
                     div()

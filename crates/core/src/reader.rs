@@ -1,7 +1,9 @@
 //! USB HID access. The probing sequence follows yurtemre7/steel-mouse (MIT), which was
 //! validated on real hardware: drain stale reports, try the write forms the firmware
-//! accepts, then read until a matching reply or a 450 ms deadline.
+//! accepts, then read until a matching reply or a 450 ms deadline. Bluetooth mice are
+//! read from Windows instead; see [`crate::bluetooth`].
 
+use crate::bluetooth::{self, STEELSERIES_BLUETOOTH_VENDOR_ID};
 use crate::protocol::{
     self, BatteryKind, Connection, STEELSERIES_VENDOR_ID, decode, display_name, get_profile, interface_from_path, is_non_mouse_product,
 };
@@ -17,7 +19,8 @@ const MAX_PACKETS: usize = 64;
 pub enum Poll {
     /// The mouse answered.
     Reading { mouse: Mouse, level: u8, charging: bool },
-    /// The receiver is plugged in but the mouse did not answer (usually asleep).
+    /// The receiver is plugged in but the mouse did not answer (usually asleep), or a
+    /// Bluetooth mouse is connected but Windows has no level for it yet.
     Asleep { mouse: Mouse },
     /// No supported SteelSeries mouse is connected.
     NoMouse { steelseries_devices: usize },
@@ -101,7 +104,12 @@ impl Reader {
             }
             silent.get_or_insert(mouse);
         }
-        if let Some(mouse) = silent {
+        // A receiver that gets no answer is often idle because the mouse is on Bluetooth.
+        let ble = connected_bluetooth(api);
+        if let Some((mouse, Some(level))) = &ble {
+            return Poll::Reading { mouse: mouse.clone(), level: *level, charging: false };
+        }
+        if let Some(mouse) = silent.or(ble.map(|(m, _)| m)) {
             return Poll::Asleep { mouse };
         }
 
@@ -163,8 +171,56 @@ impl Reader {
                 devices.push(entry);
             }
         }
-        json!({ "tool": "Lastclick diagnostic", "version": 1, "devices": devices })
+        let bluetooth: Vec<Value> = self
+            .api
+            .as_ref()
+            .map(|api| {
+                bluetooth_mice(api)
+                    .into_iter()
+                    .map(|(hid, b)| {
+                        json!({
+                            "product_id": format!("0x{:04x}", hid.product_id),
+                            "known_profile": get_profile(STEELSERIES_VENDOR_ID, hid.product_id).map(|p| p.name),
+                            "name": b.as_ref().and_then(|b| b.name.clone()),
+                            "battery": b.as_ref().and_then(|b| b.level),
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        json!({ "tool": "Lastclick diagnostic", "version": 2, "devices": devices, "bluetooth": bluetooth })
     }
+}
+
+/// Connected SteelSeries Bluetooth mice, one entry per mouse. A HID collection is listed only
+/// while the mouse is connected, so a paired mouse that is off or on its receiver is absent.
+fn bluetooth_mice(api: &HidApi) -> Vec<(bluetooth::GattHid, Option<bluetooth::BleBattery>)> {
+    let mut seen: Vec<bluetooth::GattHid> = Vec::new();
+    for info in api.device_list() {
+        if let Some(hid) = bluetooth::parse_hid_path(&info.path().to_string_lossy())
+            && hid.vendor_id == STEELSERIES_BLUETOOTH_VENDOR_ID
+            && !seen.iter().any(|s| s.address == hid.address)
+        {
+            seen.push(hid);
+        }
+    }
+    seen.into_iter()
+        .map(|hid| {
+            let b = bluetooth::battery(&hid.address);
+            (hid, b)
+        })
+        .collect()
+}
+
+/// The first connected Bluetooth mouse and its level, if Windows has one.
+fn connected_bluetooth(api: &HidApi) -> Option<(Mouse, Option<u8>)> {
+    let (hid, b) = bluetooth_mice(api).into_iter().next()?;
+    // Bluetooth product IDs match the mouse's wired ID, so the wired profile names it.
+    let name = get_profile(STEELSERIES_VENDOR_ID, hid.product_id)
+        .map(|p| display_name(p.name).0)
+        .or_else(|| b.as_ref().and_then(|b| b.name.clone()))
+        .unwrap_or_else(|| "SteelSeries mouse".into());
+    Some((Mouse { product_id: hid.product_id, name, connection: Connection::Bluetooth }, b.and_then(|b| b.level)))
 }
 
 const FALLBACK_KINDS: [BatteryKind; 5] = [

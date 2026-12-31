@@ -3,6 +3,7 @@ name = "lastclick"
 description = "SteelSeries mouse battery in the Windows tray"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 

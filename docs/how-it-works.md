@@ -1,6 +1,8 @@
 # How Lastclick works
 
-SteelSeries mice report two things over USB: a battery percentage and whether they are charging. Everything else Lastclick shows is worked out from a log of those readings.
+SteelSeries mice report two things through the 2.4 GHz receiver or the USB cable: a battery percentage and whether they are charging. Everything else Lastclick shows is worked out from a log of those readings.
+
+Over Bluetooth, Lastclick takes the battery level Windows already reads from the mouse, the same number Settings › Bluetooth & devices shows. Bluetooth does not say whether the mouse is charging; plug in the cable and Lastclick reads it over USB instead. If both the receiver and Bluetooth are connected, the receiver wins when the mouse answers it.
 
 ## Readings
 

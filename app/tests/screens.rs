@@ -129,6 +129,11 @@ fn cases(light: bool) -> Vec<(String, View, Tab)> {
     let short: Vec<Record> = rec_l.into_iter().filter(|r| r.t > NOW - 5 * 3600).collect();
     out.push(("learning-Now".into(), view(&short, reading(lv_l, false), &s, light, None), Tab::Now));
     out.push(("learning-Health".into(), view(&short, reading(lv_l, false), &s, light, None), Tab::Health));
+    // Found but never read: a receiver whose mouse sleeps, and a Bluetooth mouse.
+    let asleep_new = Live { status: Status::Asleep, read_at: None, level: None, checked_at: Some(NOW), ..reading(50.0, false) };
+    out.push(("asleep-new-Now".into(), view(&[], asleep_new, &s, light, None), Tab::Now));
+    let ble = Live { connection: Some(Connection::Bluetooth), ..reading(lv, false) };
+    out.push(("bluetooth-Now".into(), view(&rec, ble, &s, light, None), Tab::Now));
     let none = Live { status: Status::None, checked_at: Some(NOW), ..Live::default() };
     out.push(("none-Now".into(), view(&[], none, &s, light, None), Tab::Now));
     out
@@ -145,6 +150,8 @@ fn cases_cover_every_state() {
     assert!(normal.health.pct.is_some(), "30 simulated days give a health estimate");
     assert!(c.iter().any(|(_, v, _)| v.snap.charging), "a charging case");
     assert!(c.iter().any(|(_, v, _)| v.snap.learning.is_some()), "a learning case");
+    assert!(c.iter().any(|(_, v, _)| v.snap.status == Status::Asleep && v.snap.level.is_none()), "an asleep mouse never read");
+    assert!(c.iter().any(|(_, v, _)| v.snap.connection == Some(Connection::Bluetooth)), "a Bluetooth case");
 }
 
 #[cfg(target_os = "macos")]

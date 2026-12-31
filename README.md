@@ -1,6 +1,6 @@
 # Lastclick
 
-SteelSeries wireless mouse battery in the Windows tray. Lastclick shows the level at a glance, tells you when the mouse will run out at your usual pace, keeps a history of charges and tracks battery health over months. It reads the mouse over USB and does not need SteelSeries GG. Device support and the battery protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
+SteelSeries wireless mouse battery in the Windows tray. Lastclick shows the level at a glance, tells you when the mouse will run out at your usual pace, keeps a history of charges and tracks battery health over months. It reads the mouse through its 2.4 GHz receiver, the USB cable or Bluetooth, and does not need SteelSeries GG. Device support and the battery protocol come from [steel-mouse](https://github.com/yurtemre7/steel-mouse).
 
 Windows 10 and 11, x64. Readings stay on your PC.
 
@@ -24,7 +24,7 @@ Prefer no installer? The release also has `Lastclick-<version>-x64-portable.zip`
 
 ## Mouse not found?
 
-Plug in the 2.4 GHz receiver or connect the USB cable, then choose **Check again**; otherwise Lastclick finds it at the next reading, every 5 minutes by default. If your mouse is still not listed, choose **Analyze or report a mouse…** in the tray menu. Lastclick saves a diagnostic report and shows it in Explorer; attach it to an issue at [steel-mouse](https://github.com/yurtemre7/steel-mouse/issues) so the model can be added.
+Plug in the 2.4 GHz receiver, connect the USB cable or pair the mouse in Windows Settings › Bluetooth & devices, then choose **Check again**; otherwise Lastclick finds it at the next reading, every 5 minutes by default. If your mouse is still not listed, choose **Analyze or report a mouse…** in the tray menu. Lastclick saves a diagnostic report and shows it in Explorer; attach it to an issue at [steel-mouse](https://github.com/yurtemre7/steel-mouse/issues) so the model can be added.
 
 ## Build from source
 

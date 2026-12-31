@@ -13,7 +13,7 @@ Lastclick is a Rust workspace:
 
 ## Build and run on Windows
 
-You need Rust stable, the Visual Studio C++ build tools with the Windows SDK, and for the installer [NSIS 3](https://nsis.sourceforge.io).
+You need Rust 1.100 or newer (`rustup update stable`), the Visual Studio C++ build tools with the Windows SDK, and for the installer [NSIS 3](https://nsis.sourceforge.io).
 
 ```powershell
 cargo run -p lastclick          # debug build with a console for log output

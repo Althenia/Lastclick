@@ -5,6 +5,8 @@ members = ["crates/core", "app"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# GPUI 0.3 uses str::trim_prefix, which Rust 1.98 lacks.
+rust-version = "1.100"
 license = "MIT"
 publish = false
 

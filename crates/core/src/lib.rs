@@ -2,6 +2,8 @@
 
 pub mod alerts;
 pub mod analysis;
+#[cfg(feature = "hid")]
+pub mod bluetooth;
 pub mod protocol;
 #[cfg(feature = "hid")]
 pub mod reader;
