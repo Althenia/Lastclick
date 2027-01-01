@@ -1,4 +1,4 @@
-# Lastclick
+# <img src="app/icons/128x128.png" width="40" height="40" align="absmiddle" alt=""> Lastclick
 
 [![Releases](https://img.shields.io/github/v/release/Althenia/Lastclick?style=flat&color=22B77C)](https://github.com/Althenia/Lastclick/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
